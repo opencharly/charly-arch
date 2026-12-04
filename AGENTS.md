@@ -16,7 +16,7 @@ Canonical files:
   `check-arch-repo` disposable bed.
 - `.github/workflows/build.yml` — the manual package build, sign, install-test,
   and GitHub Pages deploy.
-- `.github/workflows/tag-on-merge.yml` — CalVer tag + `CHANGELOG/` on merge.
+- `.github/workflows/tag-on-merge.yml` — the CalVer tag at every merge commit.
 - `charly.gpg` — the pacman repo signing key; `index.html` — the Pages landing page.
 - `README.md` — user overview only; never agent guidance.
 
@@ -62,4 +62,5 @@ Canonical files:
 - The authoritative landing mechanics are `/charly-internals:git-workflow` and
   the umbrella `AGENTS.md` in `opencharly/opencharly`; this signpost does not
   restate them.
-- History lives in `CHANGELOG/` (written by `tag-on-merge` at merge time).
+- History is `git log`: one squash commit per PR, whose message is the PR title and
+  body, at its CalVer tag.

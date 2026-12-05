@@ -52,10 +52,9 @@ check-arch-repo:
             Proves the repo-based install from the published charly-arch pacman repo (opencharly.github.io/charly-arch) — the R10 acceptance for the nFPM packaging cutover's Arch leg. Boots the disposable Arch cloud-image VM (arch-repo-vm, ssh.port_auto so it never collides with another bed's fixed port), imports + locally signs the charly GPG key, adds the [charly] repo, `pacman -S charly`, asserts the PACKAGED /usr/bin/charly reports the same version the package manager recorded for the installed package, proves the packaged binary's declared dependencies are installed (`charly doctor --packaged`), then removes charly and installs the `charly-minimal` variant, asserting its minimal plugin set dispatches.
         add_candy:
             # The bed deploys onto a VM, so the "vm" deploy substrate must be in this
-            # bed's own candy closure — measured: without it, `deploy add` fails with
-            # `the "vm" deploy substrate is not available in this project — its deploy
-            # plugin (plugin-deploy-vm) is not in the candy closure`. Same remedy, and
-            # same measured error, as distro-cachyos's VM beds and the ubuntu bed.
+            # bed's own candy closure; without it `deploy add` reports the substrate
+            # unavailable — the same requirement the ubuntu bed and distro-cachyos's
+            # VM beds satisfy.
             - '@github.com/opencharly/plugin-deploy-vm/candy/plugin-deploy-vm:v2026.314.0712'
         install_opts:
             allow_repo_changes: true
@@ -118,7 +117,7 @@ check-arch-repo:
                 test -n "$installed" && test -n "$packaged" &&
                 test "$installed" = "$packaged" &&
                 echo ARCH-REPO-VERSION-OK
-            - check: the packaged charly's declared dependencies are installed
+            - check: the packaged charly's declared dependencies are installed (project-less from /tmp)
               id: arch-packaged-deps
               exit_status: 0
               stdout:
@@ -128,6 +127,15 @@ check-arch-repo:
               command: |
                 cd /tmp &&
                 charly doctor --packaged
+            - check: a declared dependency removed out-of-band makes --packaged fail (the negative case)
+              id: arch-packaged-deps-negative
+              exit_status: 1
+              stdout:
+                - contains: 'gocryptfs'
+              context:
+                - runtime
+              command: |
+                sudo pacman -Rdd --noconfirm gocryptfs; charly doctor --packaged
             - check: charly-minimal installs after removing charly (both provide /usr/bin/charly)
               id: arch-charly-minimal-installed
               timeout: 10m

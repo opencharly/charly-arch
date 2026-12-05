@@ -127,15 +127,16 @@ check-arch-repo:
               command: |
                 cd /tmp &&
                 charly doctor --packaged
-            - check: a declared dependency removed out-of-band makes --packaged fail (the negative case)
+            - check: a declared dependency removed out-of-band makes --packaged fail, while the old grep still passes (the negative case + the vacuous-assertion spike)
               id: arch-packaged-deps-negative
               exit_status: 1
               stdout:
+                - contains: 'OLD-GREP-STILL-PASSES'
                 - contains: 'gocryptfs'
               context:
                 - runtime
               command: |
-                sudo pacman -Rdd --noconfirm gocryptfs; charly doctor --packaged
+                cd /tmp && sudo pacman -Rdd --noconfirm gocryptfs >/dev/null 2>&1; charly doctor 2>/dev/null | grep -q 'Summary:' && echo OLD-GREP-STILL-PASSES; charly doctor --packaged
             - check: charly-minimal installs after removing charly (both provide /usr/bin/charly)
               id: arch-charly-minimal-installed
               timeout: 10m

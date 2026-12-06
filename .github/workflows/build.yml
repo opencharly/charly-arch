@@ -30,7 +30,9 @@ jobs:
       repo-path: repo
       version: ${{ inputs.version }}
       charly-lib-version: ${{ inputs.charly_lib_version }}
-    secrets: inherit
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
 
   # The deploy is its own job, bound to the github-pages environment, so that environment's
   # main-only policy applies and the uploaded artifact comes from a finished job. Only main

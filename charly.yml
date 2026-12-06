@@ -11,7 +11,7 @@
 # Nothing here builds an image: the VM template is a plain cloud_image, so the
 # project needs only defaults + the template + the bed.
 repo: github.com/opencharly/charly-arch
-defaults:
+default:
     platform:
         - linux/amd64
     tag: auto

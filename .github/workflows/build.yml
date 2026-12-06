@@ -11,6 +11,13 @@ on:
       charly_lib_version:
         description: 'charly-lib release TAG to fetch the shared host from; EMPTY = the newest'
         required: false
+      force:
+        description: 'republish an ALREADY-published version as a new pkgrel (a packaging repair); requires pkgrel'
+        required: false
+        default: 'false'
+      pkgrel:
+        description: 'the pkgrel the force republish produces; digits only, required when force is true'
+        required: false
   schedule:
     - cron: '17 5 * * *'
 
@@ -23,13 +30,15 @@ concurrency:
 
 jobs:
   build:
-    uses: opencharly/.github/.github/workflows/package-build.yml@main
+    uses: opencharly/.github/.github/workflows/package-build.yml@feat/force-pkgrel
     with:
       format: archlinux
       base-image: archlinux:latest
       repo-path: repo
       version: ${{ inputs.version }}
       charly-lib-version: ${{ inputs.charly_lib_version }}
+      force: ${{ inputs.force }}
+      pkgrel: ${{ inputs.pkgrel }}
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
